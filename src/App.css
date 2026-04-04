@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@keyframes tile-slide {
+  from { transform: translate(var(--from-x, 0), var(--from-y, 0)); }
+  to { transform: translate(0, 0); }
+}
 @keyframes tile-spawn {
   0% { transform: scale(0) rotate(-15deg); opacity: 0; }
   60% { transform: scale(1.12) rotate(3deg); }
@@ -16,4 +20,22 @@
   30% { transform: scale(1.4); filter: brightness(1.5); }
   60% { transform: scale(0.9); filter: brightness(1.1); }
   100% { transform: scale(1); filter: brightness(1); }
+}
+
+.tile-slide-anim {
+  animation: tile-slide var(--slide-ms, 120ms) ease forwards;
+}
+.tile-spawn-anim {
+  animation: tile-spawn 0.2s ease forwards;
+}
+.tile-merge-anim {
+  animation: tile-merge 0.2s ease forwards;
+}
+.tile-evolve-anim {
+  animation: tile-evolve 0.2s ease forwards;
+}
+
+body {
+  overscroll-behavior: none;
+  margin: 0;
 }
