@@ -3,11 +3,16 @@ import './App.css';
 import Header from './components/Header.jsx';
 import Board from './components/Board.jsx';
 import GameOver from './components/GameOver.jsx';
+import NameInput from './components/NameInput.jsx';
 import { init } from './sound/sfx.js';
+import { useGameStore } from './store/gameStore.js';
 
 function App() {
+  const loadLeaderboard = useGameStore(s => s.loadLeaderboard);
+
   useEffect(() => {
     init();
+    loadLeaderboard();
   }, []);
 
   return (
@@ -29,6 +34,7 @@ function App() {
           <Board />
           <GameOver />
         </div>
+        <NameInput />
         <p
           style={{
             textAlign: 'center',

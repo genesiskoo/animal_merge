@@ -10,9 +10,10 @@ export default function Board() {
   const move = useGameStore(s => s.move);
   const setPhase = useGameStore(s => s.setPhase);
   const gameOver = useGameStore(s => s.gameOver);
+  const showNameInput = useGameStore(s => s.showNameInput);
   const timerRef = useRef(null);
 
-  const { onPointerDown, onPointerUp } = useInput(move, phase === 'idle' && !gameOver);
+  const { onPointerDown, onPointerUp } = useInput(move, phase === 'idle' && !gameOver && !showNameInput);
 
   useEffect(() => {
     if (phase === 'slide') {

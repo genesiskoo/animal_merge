@@ -3,6 +3,8 @@ import { useGameStore } from '../store/gameStore.js';
 export default function Header() {
   const score = useGameStore(s => s.score);
   const best = useGameStore(s => s.best);
+  const bestName = useGameStore(s => s.bestName);
+  const leaderboardError = useGameStore(s => s.leaderboardError);
   const restart = useGameStore(s => s.restart);
 
   return (
@@ -16,9 +18,20 @@ export default function Header() {
           <div className="text-xs text-amber-600 font-semibold">SCORE</div>
           <div className="text-lg font-bold text-amber-800">{score}</div>
         </div>
-        <div className="bg-amber-200 rounded-lg px-3 py-1 text-center min-w-[64px]">
+        <div className="bg-amber-200 rounded-lg px-3 py-1 text-center min-w-[72px]">
           <div className="text-xs text-amber-700 font-semibold">BEST</div>
-          <div className="text-lg font-bold text-amber-900">{best}</div>
+          {leaderboardError ? (
+            <div style={{ fontSize: '9px', color: '#b45309', lineHeight: 1.2, marginTop: '2px' }}>
+              정보를 가져올<br />수 없습니다
+            </div>
+          ) : (
+            <>
+              {bestName && (
+                <div className="text-[10px] text-amber-600 truncate max-w-[72px]">{bestName}</div>
+              )}
+              <div className="text-lg font-bold text-amber-900">{best}</div>
+            </>
+          )}
         </div>
         <button
           onClick={restart}

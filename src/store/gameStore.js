@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { doMove, canMoveAny, nextId, randomStartVal } from '../game/logic.js';
 import { sfx } from '../sound/sfx.js';
+import { fetchLeaderboard, submitScore } from '../api/leaderboard.js';
 
 function createInitialTiles() {
   const positions = [];
@@ -23,26 +24,19 @@ function createInitialTiles() {
   }));
 }
 
-function loadBest() {
-  try {
-    return parseInt(localStorage.getItem('animal-merge-best') || '0', 10);
-  } catch (_) {
-    return 0;
-  }
-}
-
-function saveBest(val) {
-  try {
-    localStorage.setItem('animal-merge-best', String(val));
-  } catch (_) {}
-}
-
 export const useGameStore = create((set, get) => ({
   tiles: createInitialTiles(),
   score: 0,
-  best: loadBest(),
+  best: 0,
+  bestName: '',
+  prevBest: 0, // 현재 게임 시작 시점의 best (게임오버 비교용)
   gameOver: false,
   phase: 'idle', // 'idle' | 'slide' | 'pop'
+  showNameInput: false,
+  pendingBest: 0,
+  leaderboard: [],
+  leaderboardLoading: false,
+  leaderboardError: false,
 
   move(dir) {
     const { tiles, score, best, phase, gameOver } = get();
@@ -53,7 +47,6 @@ export const useGameStore = create((set, get) => ({
 
     const newScore = score + result.score;
     const newBest = Math.max(best, newScore);
-    if (newBest > best) saveBest(newBest);
 
     // 사운드
     const hasMerge = result.tiles.some(t => t.merged);
@@ -68,23 +61,51 @@ export const useGameStore = create((set, get) => ({
     set({ tiles: result.tiles, score: newScore, best: newBest, phase: 'slide' });
   },
 
+  async submitName(name) {
+    const { pendingBest } = get();
+    const trimmed = name.trim().slice(0, 10) || 'Anonymous';
+    set({ bestName: trimmed, showNameInput: false, pendingBest: 0 });
+    // 리더보드 제출 (실패해도 게임에 영향 없음)
+    await submitScore(trimmed, pendingBest);
+    get().loadLeaderboard();
+  },
+
+  async loadLeaderboard() {
+    set({ leaderboardLoading: true });
+    const { data, error } = await fetchLeaderboard();
+    if (error) {
+      set({ leaderboard: [], leaderboardLoading: false, leaderboardError: true });
+    } else {
+      set({ leaderboard: data, leaderboardLoading: false, leaderboardError: false });
+    }
+  },
+
   setPhase(phase) {
     set({ phase });
     if (phase === 'idle') {
-      const { tiles } = get();
+      const { tiles, score, prevBest } = get();
       if (!canMoveAny(tiles)) {
         sfx.gameOver();
-        set({ gameOver: true });
+        const beatPrev = score > prevBest;
+        set({
+          gameOver: true,
+          ...(beatPrev ? { showNameInput: true, pendingBest: score } : {}),
+        });
+        get().loadLeaderboard();
       }
     }
   },
 
   restart() {
+    const { best } = get();
     set({
       tiles: createInitialTiles(),
       score: 0,
       gameOver: false,
       phase: 'idle',
+      prevBest: best,
+      showNameInput: false,
+      pendingBest: 0,
     });
   },
 }));
