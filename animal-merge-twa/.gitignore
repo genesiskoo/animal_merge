@@ -1,0 +1,21 @@
+# Android build artifacts
+build/
+app/build/
+.gradle/
+
+# Keystore (보안)
+*.keystore
+*.jks
+
+# Signed APKs / AABs (용량)
+*.apk
+*.aab
+*.idsig
+
+# IDE
+.idea/
+*.iml
+
+# Misc
+*.DS_Store
+local.properties
