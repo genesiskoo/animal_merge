@@ -150,18 +150,9 @@ android {
 
         
     }
-    signingConfigs {
-        release {
-            storeFile file('../android.keystore')
-            storePassword System.getenv('BUBBLEWRAP_KEYSTORE_PASSWORD') ?: 'android123'
-            keyAlias 'android'
-            keyPassword System.getenv('BUBBLEWRAP_KEY_PASSWORD') ?: 'android123'
-        }
-    }
     buildTypes {
         release {
             minifyEnabled true
-            signingConfig signingConfigs.release
         }
     }
     compileOptions {
